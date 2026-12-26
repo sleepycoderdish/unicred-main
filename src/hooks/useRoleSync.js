@@ -17,8 +17,7 @@
 import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useLocation } from 'react-router-dom'
-import apiClient from '@/api/client'
-import { AUTH_ENDPOINTS } from '@/config/constants'
+import { performTokenRefresh } from '@/api/client'
 import useAuthStore from '@/store/auth.store'
 import { fetchMyProfile } from '@/api/users.api'
 
@@ -54,25 +53,9 @@ export function useRoleSync() {
   useEffect(() => {
     if (!serverRole || !tokenRole || serverRole === tokenRole) return
 
-    let cancelled = false
-    ;(async () => {
-      try {
-        const storedRefreshToken = useAuthStore.getState().refreshToken
-        const res = await apiClient.post(AUTH_ENDPOINTS.REFRESH_TOKEN, {
-          ...(storedRefreshToken ? { refreshToken: storedRefreshToken } : {}),
-        })
-        const tokenData = res.data?.data ?? res.data
-        if (!cancelled && tokenData?.accessToken) {
-          // setTokens re-decodes the new token, so user.role updates and the
-          // sidebar / route guards re-render with the correct role.
-          useAuthStore.getState().setTokens(tokenData.accessToken, tokenData.refreshToken)
-        }
-      } catch {
-        // Ignore — the next poll / focus will try again.
-      }
-    })()
-
-    return () => { cancelled = true }
+    // Saves the new token, so user.role updates and the sidebar and route guards
+    // re-render. On failure, the next poll or focus tries again.
+    performTokenRefresh().catch(() => {})
   }, [serverRole, tokenRole])
 }
 

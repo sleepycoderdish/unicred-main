@@ -12,7 +12,7 @@ import { usePublicationById, usePublicationSummary, usePendingSubmissions, useFa
 
 const TABS = ['Summary', 'Pending', 'Failures']
 
-function GradeBadge({ grade, isPassed }) {
+function GradeBadge({ grade }) {
   if (!grade) return <span style={{ color: 'var(--text-muted)' }}>—</span>
   const color = grade === 'F' ? 'var(--danger)' : grade.startsWith('O') ? 'var(--success)' : 'var(--accent)'
   return (

@@ -14,6 +14,7 @@ import { useNavigate } from 'react-router-dom'
 
 import useAuthStore from '@/store/auth.store'
 import useUiStore   from '@/store/ui.store'
+import useSubscriptionStore from '@/store/subscription.store'
 
 import * as authApi from '@/api/auth.api'
 import { parseApiError } from '@/utils/errorHandler'
@@ -114,7 +115,7 @@ export function useAuth() {
       return true // <-- tells the caller login succeeded
 
     } catch (err) {
-      const { message, status, code, fieldErrors } = parseApiError(err)
+      const { message, status, code } = parseApiError(err)
 
       // ── Unverified email interception ──────────────────────
       // The backend blocks login until the email is verified. Different
@@ -161,7 +162,7 @@ export function useAuth() {
   const logout = useCallback(async () => {
     setLoading(true)
     try {
-      await authApi.logout()
+      await authApi.logout(useAuthStore.getState().refreshToken)
     } catch {
       // Even if the API call fails, clear local auth state.
       // The backend will eventually expire the refresh token.
@@ -170,6 +171,7 @@ export function useAuth() {
       // This ensures no stale, user-specific data (notifications, results,
       // sessions, etc.) is visible to the next user who logs in on this tab.
       queryClient.clear()
+      useSubscriptionStore.getState().clearExpired()
       clearAuth()
       navigate(ROUTES.LOGIN, { replace: true })
       setLoading(false)
@@ -191,6 +193,7 @@ export function useAuth() {
       // Same cache wipe as logout — all devices logout also switches
       // the local user context, so cached data must not survive.
       queryClient.clear()
+      useSubscriptionStore.getState().clearExpired()
       clearAuth()
       navigate(ROUTES.LOGIN, { replace: true })
       setLoading(false)

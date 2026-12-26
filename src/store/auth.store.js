@@ -146,8 +146,24 @@ const useAuthStore = create(
       }),
     }
     ),
-    { name: 'AuthStore' } // DevTools label
+    // Development only: in production this would show the tokens to the
+    // browser's Redux DevTools extension.
+    { name: 'AuthStore', enabled: import.meta.env.DEV }
   )
 )
+
+// Keep open tabs in step. Without this, a tab would hold an old refresh token
+// and write it back over the newer one.
+window.addEventListener('storage', (event) => {
+  if (event.key !== 'unicred-auth') return
+
+  const { isAuthenticated, user } = useAuthStore.getState()
+  const saved = JSON.parse(event.newValue ?? 'null')?.state
+  if (isAuthenticated && saved?.user?.userId !== user?.userId) {
+    window.location.reload() // logged out, or switched account, in another tab
+  } else {
+    useAuthStore.persist.rehydrate()
+  }
+})
 
 export default useAuthStore

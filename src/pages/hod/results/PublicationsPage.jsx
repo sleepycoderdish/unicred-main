@@ -14,7 +14,7 @@ import { CardLoader }            from '@/components/ui/Loader'
 import { Badge }                 from '@/components/ui/Badge'
 import { usePublications, useCreatePublication, useUpdatePublicationStatus } from '@/hooks/useResultPublications'
 import { useSessions }           from '@/hooks/useSessions'
-import { formatDate, sessionLabel } from '@/utils/formatters'
+import { sessionLabel } from '@/utils/formatters'
 
 // Status → next allowed action
 const STATUS_ACTIONS = {
@@ -171,7 +171,11 @@ export default function PublicationsPage() {
                         loading={updating}
                         // Publish disabled until 100% complete
                         disabled={action.next === 'published' && !canPublish}
-                        onClick={() => updateStatus({ id: pub.id, status: action.next })}
+                        onClick={() => {
+                          if (action.next === 'published' &&
+                            !window.confirm('Publish these results? Students will see them, and this cannot be undone.')) return
+                          updateStatus({ id: pub.id, status: action.next })
+                        }}
                         title={action.next === 'published' && !canPublish
                           ? 'All faculty must submit before publishing'
                           : undefined}

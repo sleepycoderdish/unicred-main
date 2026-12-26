@@ -1,7 +1,6 @@
 // src/pages/faculty/assignments/AssignmentsPage.jsx
 // Shows all subjects assigned to the faculty member, grouped by session.
 
-import { useState }         from 'react'
 import { PageHeader }       from '@/components/ui/PageHeader'
 import { Badge }            from '@/components/ui/Badge'
 import { CardLoader }       from '@/components/ui/Loader'

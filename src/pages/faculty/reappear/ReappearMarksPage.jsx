@@ -31,16 +31,13 @@ export default function ReappearMarksPage() {
   const { data: students = [], isLoading } = useActiveReappearStudents()
   const { mutate: submitReappear, isPending } = useSubmitReappearMarks()
 
-  // Group by subjectId so each subject gets its own submit action.
-  // .reduce() is a built-in Array method: it walks through `students` one at
-  // a time, building up a single accumulator value (`acc`, an object here)
-  // by running the callback on each item and returning the updated
-  // accumulator for the next step. We use it here to bucket the flat list of
-  // students into { [subjectId]: { subject, subjectId, publicationId, students } }.
+  // One group per subject and publication: marks are submitted against a single
+  // publication, and students of one subject can belong to different ones.
   const grouped = students.reduce((acc, s) => {
-    const key = s.subjectId
+    const key = `${s.subjectId}_${s.publicationId}`
     if (!acc[key]) {
       acc[key] = {
+        key,
         subject:       s.subject,       // display-only nested object (name, totalMarks, ...)
         subjectId:     s.subjectId,     // flat id — used when submitting
         publicationId: s.publicationId, // flat id — used when submitting (bug fix: was reading the non-existent s.publication)
@@ -51,30 +48,29 @@ export default function ReappearMarksPage() {
     return acc
   }, {})
 
-  // Local marks: { [subjectId]: { [studentId]: markValue } }
+  // Local marks: { [groupKey]: { [studentId]: markValue } }
   const [marks, setMarks] = useState({})
   const [errors, setErrors] = useState({})
 
-  function setMark(subjectId, studentId, value) {
+  function setMark(key, studentId, value) {
     setMarks(p => ({
       ...p,
-      [subjectId]: { ...(p[subjectId] ?? {}), [studentId]: value },
+      [key]: { ...(p[key] ?? {}), [studentId]: value },
     }))
-    setErrors(p => ({ ...p, [`${subjectId}_${studentId}`]: '' }))
+    setErrors(p => ({ ...p, [`${key}_${studentId}`]: '' }))
   }
 
-  // subjectId/totalMarks/publicationId are passed in from the button's
-  // onClick below, sourced from the group object (see grouping fix above).
-  function handleSubmit(subjectId, totalMarks, publicationId) {
-    const subjectMarks = marks[subjectId] ?? {}
+  function handleSubmit(group) {
+    const { key, subjectId, publicationId } = group
+    const totalMarks = group.subject?.totalMarks
+    const subjectMarks = marks[key] ?? {}
     const errs = {}
-    const group = grouped[subjectId]
 
     group.students.forEach(s => {
       const sid = s.studentId
       const val = Number(subjectMarks[sid])
-      if (!subjectMarks[sid] && subjectMarks[sid] !== 0) errs[`${subjectId}_${sid}`] = 'Required'
-      else if (val < 0 || val > totalMarks) errs[`${subjectId}_${sid}`] = `0–${totalMarks}`
+      if (!subjectMarks[sid] && subjectMarks[sid] !== 0) errs[`${key}_${sid}`] = 'Required'
+      else if (!Number.isFinite(val) || val < 0 || val > totalMarks) errs[`${key}_${sid}`] = `0–${totalMarks}`
     })
 
     if (Object.keys(errs).length) { setErrors(errs); return }
@@ -115,7 +111,7 @@ export default function ReappearMarksPage() {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {Object.values(grouped).map(group => (
-            <div key={group.subjectId} style={{ background: 'var(--bg-surface)',
+            <div key={group.key} style={{ background: 'var(--bg-surface)',
               border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
 
               {/* Subject header */}
@@ -135,7 +131,7 @@ export default function ReappearMarksPage() {
                 // build the marks[] payload (must match `studentId` the
                 // backend expects).
                 const sid = s.studentId
-                const errKey = `${group.subjectId}_${sid}`
+                const errKey = `${group.key}_${sid}`
                 return (
                   // key={s.id}: this row's OWN unique id (the reappear
                   // tracker record), not a foreign key like studentId. A
@@ -151,8 +147,8 @@ export default function ReappearMarksPage() {
                     <div style={{ width: 160 }}>
                       <input
                         type="number" min={0} max={group.subject?.totalMarks}
-                        value={marks[group.subjectId]?.[sid] ?? ''}
-                        onChange={e => setMark(group.subjectId, sid, e.target.value)}
+                        value={marks[group.key]?.[sid] ?? ''}
+                        onChange={e => setMark(group.key, sid, e.target.value)}
                         placeholder="Enter marks"
                         style={{ width: '100%', background: 'var(--bg-input)',
                           border: `1px solid ${errors[errKey] ? 'var(--danger)' : 'var(--border-default)'}`,
@@ -173,7 +169,7 @@ export default function ReappearMarksPage() {
               <div style={{ padding: '12px 20px', borderTop: '1px solid var(--border-subtle)' }}>
                 <Button variant="primary" size="sm" loading={isPending} loadingText="Submitting..."
                   disabled={!group.publicationId}
-                  onClick={() => handleSubmit(group.subjectId, group.subject?.totalMarks, group.publicationId)}>
+                  onClick={() => handleSubmit(group)}>
                   Submit reappear marks
                 </Button>
                 {!group.publicationId && (

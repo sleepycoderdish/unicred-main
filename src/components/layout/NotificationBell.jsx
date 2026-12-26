@@ -7,6 +7,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate }                 from 'react-router-dom'
 import { GlassCard }                   from '@/components/ui/GlassCard'
+import useAuthStore from '@/store/auth.store'
+import { notificationPath } from '@/utils/notificationLink'
 import { formatDate }                  from '@/utils/formatters'
 import {
   useNotifications,
@@ -41,6 +43,7 @@ export function NotificationBell() {
   const wrapperRef = useRef(null)
 
   const navigate = useNavigate()
+  const role = useAuthStore((s) => s.user?.role)
 
   // ── Data ───────────────────────────────────────────────────
   // Unread badge — refetches every 60 s and on window focus (see hook for tradeoff notes)
@@ -84,10 +87,8 @@ export function NotificationBell() {
     if (!notification.isRead) {
       markRead.mutate(notification.id)
     }
-    // Navigate to the linked page if one was provided
-    if (notification.link) {
-      navigate(notification.link)
-    }
+    const path = notificationPath(notification.link, role)
+    if (path) navigate(path)
     setOpen(false)
   }
 

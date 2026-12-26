@@ -70,7 +70,7 @@ const useUiStore = create(
         set({ isPageLoading: value }, false, 'setPageLoading')
       },
     }),
-    { name: 'UiStore' }
+    { name: 'UiStore', enabled: import.meta.env.DEV }
   )
 )
 

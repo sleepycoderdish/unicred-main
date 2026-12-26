@@ -119,23 +119,17 @@ export async function login(data) {
 // ── Logout ────────────────────────────────────────────────────
 
 /**
- * logout — logs out from the current device.
- * Browser sends the refreshToken cookie automatically (withCredentials: true).
- * Backend invalidates that specific refresh token.
+ * logout — logs out from the current device by revoking its refresh token.
+ * The token is sent in the body too, because the cookie isn't delivered when
+ * the frontend and backend are on different sites.
  *
  * REQUEST  : POST /api/auth/logout
- *   Cookie : refreshToken (sent automatically)
- *   Body   : (empty)
+ *   Body   : { refreshToken?: string }
  *
- * RESPONSE : 200 OK
- *   Body   : { message: "Logged out successfully." }
- *
- * After success, clear auth store and redirect to /auth/login.
- *
- * @returns {Promise<{ message: string }>}
+ * @param {string|null} refreshToken
  */
-export async function logout() {
-  const res = await apiClient.post(AUTH_ENDPOINTS.LOGOUT)
+export async function logout(refreshToken) {
+  const res = await apiClient.post(AUTH_ENDPOINTS.LOGOUT, refreshToken ? { refreshToken } : {})
   return res.data.data
 }
 

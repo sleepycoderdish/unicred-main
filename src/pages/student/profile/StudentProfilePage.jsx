@@ -31,7 +31,7 @@ export default function StudentProfilePage() {
   // 1. Does this student already have a profile?
   //    data === null  → not created yet → show form
   //    data === {...} → created         → show locked view
-  const { data: profile, isLoading } = useMyStudentProfile()
+  const { data: profile, isLoading, isError } = useMyStudentProfile()
 
   // ── Loading state ───────────────────────────────────────────
   if (isLoading) {
@@ -39,6 +39,16 @@ export default function StudentProfilePage() {
       <div>
         <PageHeader title="My Profile" subtitle="Your student details" />
         <CardLoader lines={6} />
+      </div>
+    )
+  }
+
+  // Don't show the empty form: the profile may already exist.
+  if (isError) {
+    return (
+      <div>
+        <PageHeader title="My Profile" subtitle="Your student details" />
+        <p style={{ color: 'var(--danger)', fontSize: '0.875rem' }}>Couldn't load your profile. Please refresh.</p>
       </div>
     )
   }

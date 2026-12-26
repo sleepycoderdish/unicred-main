@@ -86,6 +86,7 @@ const RegisterSchool   = lazy(() => import('@/pages/registration/RegisterSchool'
 // "one component, several role routes" pattern as SyllabusViewPage).
 const AnnouncementsPage = lazy(() => import('@/pages/announcements/AnnouncementsPage'))
 const AnnouncementDetailPage = lazy(() => import('@/pages/announcements/AnnouncementDetailPage'))
+const ConnectAiPage = lazy(() => import('@/pages/connect-ai/ConnectAiPage')) // shared by all roles
 
 // Lazy — other roles
 const StudentDashboard = lazy(() => import('@/pages/student/Dashboard'))
@@ -190,6 +191,7 @@ const router = createBrowserRouter([
   { path: '/admin/invoices',        element: guardedPage(<InvoicesPage />,     [ROLES.ADMIN]) },
   { path: '/admin/announcements',   element: guardedPage(<AnnouncementsPage />, [ROLES.ADMIN]) },
   { path: '/admin/announcements/:id', element: guardedPage(<AnnouncementDetailPage />, [ROLES.ADMIN]) },
+  { path: '/admin/connect-ai', element: guardedPage(<ConnectAiPage />, [ROLES.ADMIN]) },
 
   // Student
   { path: '/student',               element: guardedPage(<StudentDashboard />, [ROLES.STUDENT]) },
@@ -223,6 +225,7 @@ const router = createBrowserRouter([
   { path: '/hod/internships',      element: guardedPage(<InternshipsDashboard />,  [ROLES.HOD]) },
   { path: '/hod/announcements',    element: guardedPage(<AnnouncementsPage />,     [ROLES.HOD]) },
   { path: '/hod/announcements/:id', element: guardedPage(<AnnouncementDetailPage />, [ROLES.HOD]) },
+  { path: '/hod/connect-ai', element: guardedPage(<ConnectAiPage />, [ROLES.HOD]) },
 
   // Invited member completes their own profile (faculty or hod)
   { path: '/faculty/profile',      element: guardedPage(<FacultyProfilePage />, [ROLES.FACULTY, ROLES.HOD]) },
@@ -235,6 +238,7 @@ const router = createBrowserRouter([
   { path: '/faculty/syllabus',     element: guardedPage(<SyllabusViewPage />,     [ROLES.FACULTY]) },
   { path: '/faculty/announcements', element: guardedPage(<AnnouncementsPage />,   [ROLES.FACULTY]) },
   { path: '/faculty/announcements/:id', element: guardedPage(<AnnouncementDetailPage />, [ROLES.FACULTY]) },
+  { path: '/faculty/connect-ai', element: guardedPage(<ConnectAiPage />, [ROLES.FACULTY]) },
 
   // Faculty sub-routes — Phase 3 (achievement review queue)
   // HOD is included because an HOD also has a Faculty record and can review too.
@@ -253,6 +257,7 @@ const router = createBrowserRouter([
   { path: '/student/syllabus',             element: guardedPage(<SyllabusViewPage />,       [ROLES.STUDENT]) },
   { path: '/student/announcements',        element: guardedPage(<AnnouncementsPage />,      [ROLES.STUDENT]) },
   { path: '/student/announcements/:id',    element: guardedPage(<AnnouncementDetailPage />, [ROLES.STUDENT]) },
+  { path: '/student/connect-ai', element: guardedPage(<ConnectAiPage />, [ROLES.STUDENT]) },
 
   // Student sub-routes — Phase 3 (achievements + internships)
   { path: '/student/achievements',     element: guardedPage(<AchievementsPage />,  [ROLES.STUDENT]) },

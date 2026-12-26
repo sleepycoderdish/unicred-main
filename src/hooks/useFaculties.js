@@ -41,7 +41,7 @@ export function useFaculties(departmentId = null) {
       const res = await api.fetchFaculties(departmentId)
 
       // pickArray: tolerate any response shape (envelope, raw array, etc.).
-      let list = []
+      let list
       if (Array.isArray(res)) list = res
       else if (Array.isArray(res?.data)) list = res.data
       else if (Array.isArray(res?.data?.data)) list = res.data.data
@@ -135,6 +135,7 @@ export function usePushFacultyProfile() {
     onSuccess: () => {
       // Refresh "my faculty" so the page reflects the saved department/designation.
       qc.invalidateQueries({ queryKey: FACULTY_KEYS.byId(userId) })
+      qc.invalidateQueries({ queryKey: ['faculties'] }) // useMyFaculty reads this list
       toastSuccess('Profile saved successfully.')
     },
     onError: (err) => toastError(parseApiError(err).message),

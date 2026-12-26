@@ -29,6 +29,15 @@ const STATUS_STYLES = {
   pending:   { label: 'Pending',   bg: 'rgba(251,191,36,0.12)',  color: '#d97706', border: 'rgba(251,191,36,0.25)' },
   approved:  { label: 'Approved',  bg: 'rgba(52,211,153,0.12)',  color: '#059669', border: 'rgba(52,211,153,0.25)' },
   rejected:  { label: 'Rejected',  bg: 'rgba(248,113,113,0.12)', color: '#dc2626', border: 'rgba(248,113,113,0.25)' },
+  // Result publication statuses
+  draft:        { label: 'Draft',        bg: 'rgba(71,85,105,0.2)',    color: '#64748b', border: 'rgba(71,85,105,0.3)' },
+  under_review: { label: 'Under review', bg: 'rgba(251,191,36,0.12)',  color: '#d97706', border: 'rgba(251,191,36,0.25)' },
+  frozen:       { label: 'Frozen',       bg: 'rgba(56,189,248,0.12)',  color: '#0284c7', border: 'rgba(56,189,248,0.25)' },
+  published:    { label: 'Published',    bg: 'rgba(52,211,153,0.12)',  color: '#059669', border: 'rgba(52,211,153,0.25)' },
+  // Academic session statuses
+  upcoming:     { label: 'Upcoming',     bg: 'rgba(99,102,241,0.12)',  color: '#4f46e5', border: 'rgba(99,102,241,0.25)' },
+  completed:    { label: 'Completed',    bg: 'rgba(71,85,105,0.2)',    color: '#64748b', border: 'rgba(71,85,105,0.3)' },
+  archived:     { label: 'Archived',     bg: 'rgba(71,85,105,0.2)',    color: '#64748b', border: 'rgba(71,85,105,0.3)' },
 }
 
 // ── Preset colour shortcuts ───────────────────────────────────
@@ -60,7 +69,7 @@ const COLOR_MAP = {
  */
 export function Badge({ type, value, label, color = 'muted' }) {
   let styles
-  let displayLabel = label
+  let displayLabel
 
   if (type === 'role' && value) {
     styles       = ROLE_STYLES[value.toLowerCase()] || COLOR_MAP.muted

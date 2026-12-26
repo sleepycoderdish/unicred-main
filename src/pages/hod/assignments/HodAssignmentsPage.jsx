@@ -131,12 +131,20 @@ function CreateAssignmentModal({ isOpen, onClose }) {
   const { data: faculties = [], isLoading: facultiesLoading } = useFaculties(myDeptId)
   const facultyLoading = myFacultyLoading || myDeptId == null || facultiesLoading
   const { mutate: create, isPending } = useCreateHodAssignment()
+  const [error, setError] = useState('')
 
   function handleSubmit(e) {
     e.preventDefault()
     const { sessionId, facultyId, subjectId, semesterNumber, batchYear } = form
-    if (!sessionId || !facultyId || !subjectId || !semesterNumber || !batchYear) return
-    if (!isValidSemesterBatch(semesterNumber, batchYear)) return
+    if (!sessionId || !facultyId || !subjectId || !semesterNumber || !batchYear) {
+      setError('Fill in every field.')
+      return
+    }
+    if (!isValidSemesterBatch(semesterNumber, batchYear)) {
+      setError('Semester must be 1–8 and batch year 2000–2100.')
+      return
+    }
+    setError('')
 
     create(
       {
@@ -158,6 +166,7 @@ function CreateAssignmentModal({ isOpen, onClose }) {
           sessions={sessions} subjects={subjects} faculties={faculties}
           facultyLoading={facultyLoading}
         />
+        {error && <p role="alert" style={{ margin: '12px 0 0', fontSize: '0.8rem', color: 'var(--danger)' }}>{error}</p>}
         <Modal.Footer>
           <Button variant="ghost" type="button" onClick={onClose} disabled={isPending}>Cancel</Button>
           <Button type="submit" variant="primary" loading={isPending} loadingText="Assigning...">
@@ -190,12 +199,20 @@ function EditAssignmentModal({ assignment, isOpen, onClose }) {
   const { data: faculties = [], isLoading: facultiesLoading } = useFaculties(myDeptId)
   const facultyLoading = myFacultyLoading || myDeptId == null || facultiesLoading
   const { mutate: patch, isPending } = usePatchHodAssignment()
+  const [error, setError] = useState('')
 
   function handleSubmit(e) {
     e.preventDefault()
     const { sessionId, facultyId, subjectId, semesterNumber, batchYear } = form
-    if (!sessionId || !facultyId || !subjectId || !semesterNumber || !batchYear) return
-    if (!isValidSemesterBatch(semesterNumber, batchYear)) return
+    if (!sessionId || !facultyId || !subjectId || !semesterNumber || !batchYear) {
+      setError('Fill in every field.')
+      return
+    }
+    if (!isValidSemesterBatch(semesterNumber, batchYear)) {
+      setError('Semester must be 1–8 and batch year 2000–2100.')
+      return
+    }
+    setError('')
 
     // PATCH sends only fields that changed — here we send all for simplicity
     patch(
@@ -219,6 +236,7 @@ function EditAssignmentModal({ assignment, isOpen, onClose }) {
           sessions={sessions} subjects={subjects} faculties={faculties}
           facultyLoading={facultyLoading}
         />
+        {error && <p role="alert" style={{ margin: '12px 0 0', fontSize: '0.8rem', color: 'var(--danger)' }}>{error}</p>}
         <Modal.Footer>
           <Button variant="ghost" type="button" onClick={onClose} disabled={isPending}>Cancel</Button>
           <Button type="submit" variant="primary" loading={isPending} loadingText="Saving...">
@@ -386,7 +404,7 @@ export default function HodAssignmentsPage() {
                   variant="ghost"
                   size="sm"
                   loading={removing}
-                  onClick={() => remove(a.id)}
+                  onClick={() => window.confirm(`Remove ${a.faculty?.user?.name ?? 'this faculty member'} from ${a.subject?.name ?? 'this subject'}?`) && remove(a.id)}
                   style={{ color: 'var(--danger)' }}
                 >
                   Remove

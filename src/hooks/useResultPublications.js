@@ -184,6 +184,8 @@ export function useSubmitMarks() {
     mutationFn: api.submitMarks,
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: KEYS.mySubjects() })
+      qc.invalidateQueries({ queryKey: ['roster'] })
+      qc.invalidateQueries({ queryKey: ['submissions'] })
       qc.invalidateQueries({ queryKey: KEYS.list() })
       const { allSubmitted } = res.data ?? {}
       toastSuccess(allSubmitted ? 'All marks submitted! HOD has been notified.' : 'Marks submitted.')
@@ -199,6 +201,8 @@ export function useEditSubmissions() {
     mutationFn: ({ subjectId, ...payload }) => api.editSubmissions(subjectId, payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEYS.mySubjects() })
+      qc.invalidateQueries({ queryKey: ['roster'] })
+      qc.invalidateQueries({ queryKey: ['submissions'] })
       toastSuccess('Marks updated.')
     },
     onError: (err) => toastError(parseApiError(err).message),
@@ -212,6 +216,7 @@ export function useSubmitReappearMarks() {
     mutationFn: api.submitReappearMarks,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEYS.mySubjects() })
+      qc.invalidateQueries({ queryKey: ['reappear-active-students'] })
       toastSuccess('Reappear marks submitted. CGPA recomputed.')
     },
     onError: (err) => toastError(parseApiError(err).message),

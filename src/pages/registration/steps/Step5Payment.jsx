@@ -18,6 +18,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
+import { PAYMENT_UNCONFIRMED } from '@/utils/razorpay'
 import { RazorpayButton } from '@/components/registration/RazorpayButton'
 import { useCreateOrder, useVerifyPayment, registrationError } from '@/hooks/useRegistration'
 
@@ -55,10 +56,11 @@ export function Step5Payment({ tempId, adminInfo, onBack, onComplete, onRestart 
 
   /** handleRazorpaySuccess — Razorpay confirmed payment; now verify server-side. */
   function handleRazorpaySuccess(razorpayResponse) {
+    setDismissed(false)
     setErrorMsg('')
     verifyPayment(razorpayResponse, {
       onSuccess: (res) => onComplete(res.data),
-      onError: (err) => setErrorMsg(registrationError(err).message),
+      onError: (err) => setErrorMsg(`${registrationError(err).message} ${PAYMENT_UNCONFIRMED}`),
     })
   }
 

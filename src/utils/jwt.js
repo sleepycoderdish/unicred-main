@@ -36,7 +36,7 @@ export function decodeJwt(token) {
     const jsonString = atob(padded)
     return JSON.parse(jsonString)
   } catch (err) {
-    throw new Error(`Failed to decode JWT: ${err.message}`)
+    throw new Error(`Failed to decode JWT: ${err.message}`, { cause: err })
   }
 }
 

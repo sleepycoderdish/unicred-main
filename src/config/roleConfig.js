@@ -25,6 +25,7 @@ export const ROLE_CONFIG = {
       { label: 'Internships',      path: '/student/internships',      icon: 'Building2' },
       { label: 'Timetable',        path: '/student/timetable',        icon: 'Clock' },
       { label: 'Announcements',    path: '/student/announcements',    icon: 'Megaphone' },
+      { label: 'Connect AI',       path: '/student/connect-ai',       icon: 'Sparkles' },
       { label: 'Designation',       path: '/student/myProfile',       icon: 'User' },
     ],
   },
@@ -42,6 +43,7 @@ export const ROLE_CONFIG = {
       { label: 'Achievements',     path: '/faculty/achievements',     icon: 'TrendingUp' },
       { label: 'Timetable',        path: '/faculty/timetable',        icon: 'Clock' },
       { label: 'Announcements',    path: '/faculty/announcements',    icon: 'Megaphone' },
+      { label: 'Connect AI',       path: '/faculty/connect-ai',       icon: 'Sparkles' },
     ],
   },
 
@@ -63,6 +65,7 @@ export const ROLE_CONFIG = {
       { label: 'Students',         path: '/hod/students',             icon: 'Users' },
       { label: 'Timetable',        path: '/hod/timetable',            icon: 'Clock' },
       { label: 'Announcements',    path: '/hod/announcements',        icon: 'Megaphone' },
+      { label: 'Connect AI',       path: '/hod/connect-ai',           icon: 'Sparkles' },
     ],
   },
 
@@ -77,6 +80,7 @@ export const ROLE_CONFIG = {
       { label: 'Subscription',     path: '/admin/subscription',       icon: 'CreditCard' },
       { label: 'Invoices',         path: '/admin/invoices',           icon: 'Receipt' },
       { label: 'Announcements',    path: '/admin/announcements',      icon: 'Megaphone' },
+      { label: 'Connect AI',       path: '/admin/connect-ai',         icon: 'Sparkles' },
     ],
   },
 }

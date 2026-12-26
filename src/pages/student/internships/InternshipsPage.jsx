@@ -169,10 +169,10 @@ function InternshipFormModal({ internship, onClose }) {
     // of "" so the backend doesn't try to parse an empty string as a number.
     const payload = { ...form, stipend: form.stipend === "" ? null : Number(form.stipend) };
 
-    // The backend rejects "" for the optional URL fields ("" isn't a valid
-    // http(s) URL). Omit them unless a file was actually uploaded.
-    if (!payload.offerLetterUrl) delete payload.offerLetterUrl;
-    if (!payload.certificateUrl) delete payload.certificateUrl;
+    // No file: leave the field out when creating; when editing, null removes it.
+    for (const field of ["offerLetterUrl", "certificateUrl"]) {
+      if (!payload[field]) payload[field] = isEditing ? null : undefined;
+    }
 
     const mutation = isEditing ? updateMutation : createMutation;
     mutation.mutate(payload, {

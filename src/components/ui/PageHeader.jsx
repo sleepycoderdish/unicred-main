@@ -60,7 +60,6 @@ export function PageHeader({ title, subtitle, action, breadcrumb }) {
             style={{
               fontSize:  '0.875rem',
               color:     'var(--text-secondary)',
-              marginTop:  6,
               margin:     0,
               marginTop:  4,
             }}

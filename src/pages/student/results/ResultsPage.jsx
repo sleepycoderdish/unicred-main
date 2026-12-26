@@ -10,10 +10,9 @@ import { Modal }              from '@/components/ui/Modal'
 import { CardLoader }         from '@/components/ui/Loader'
 import { useStudentResults }  from '@/hooks/useStudentResults'
 import { useApplyReappear, useMyReappearApplications } from '@/hooks/useReappear'
-import { formatDate } from '@/utils/formatters'
 
 // Grade badge — colour coded
-function GradePill({ grade, isPassed }) {
+function GradePill({ grade }) {
   const color = grade === 'F'
     ? 'var(--danger)' : grade === 'O' || grade === 'A+'
     ? 'var(--success)' : 'var(--accent)'
@@ -179,7 +178,7 @@ export default function ResultsPage() {
                     <p style={{ margin: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                       {r.marks}
                     </p>
-                    <GradePill grade={r.grade} isPassed={r.isPassed} />
+                    <GradePill grade={r.grade} />
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                       {r.subject?.credits}
                     </p>

@@ -22,12 +22,9 @@ function MarkEntry({ assignment, onBack }) {
   const { mutate: submit, isPending: submitting } = useSubmitMarks()
   const { mutate: edit,   isPending: editing }    = useEditSubmissions()
 
-  // Local marks state: { [studentId]: markValue }
-  const [marks, setMarks] = useState(() => {
-    const init = {}
-    roster.forEach(r => { init[r.student?.id] = String(r.marks ?? '') })
-    return init
-  })
+  // What the teacher has typed, by student id. Until then, show the saved mark.
+  const [edits, setEdits] = useState({})
+  const markOf = (row) => edits[row.student.id] ?? String(row.marks ?? '')
   const [errors, setErrors] = useState({})
 
   // Derive edit mode from the roster: if any student already has a mark we're
@@ -38,7 +35,10 @@ function MarkEntry({ assignment, onBack }) {
 
   function validate() {
     const errs = {}
-    Object.entries(marks).forEach(([sid, val]) => {
+    // Every student on the roster is checked, so nobody can be missed out.
+    roster.forEach(row => {
+      const sid = row.student.id
+      const val = markOf(row)
       const n = Number(val)
       if (val === '' || isNaN(n)) errs[sid] = 'Required'
       else if (n < 0 || n > subject.totalMarks) errs[sid] = `0–${subject.totalMarks}`
@@ -52,9 +52,9 @@ function MarkEntry({ assignment, onBack }) {
     const payload = {
       publicationId: publication.id,
       subjectId:     subject.id,
-      marks: Object.entries(marks).map(([studentId, m]) => ({
-        studentId: Number(studentId),
-        marks:     Number(m),
+      marks: roster.map(row => ({
+        studentId: row.student.id,
+        marks:     Number(markOf(row)),
       })),
     }
     if (isEditing) {
@@ -110,9 +110,9 @@ function MarkEntry({ assignment, onBack }) {
                   <div>
                     <input
                       type="number" min={0} max={subject.totalMarks}
-                      value={marks[sid] ?? ''}
+                      value={markOf(row)}
                       onChange={e => {
-                        setMarks(p => ({ ...p, [sid]: e.target.value }))
+                        setEdits(p => ({ ...p, [sid]: e.target.value }))
                         setErrors(p => ({ ...p, [sid]: '' }))
                       }}
                       disabled={isLocked}

@@ -49,7 +49,7 @@ export default function SyllabusViewPage() {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxWidth: 760 }}>
           {groups.map((g) => (
-            <FlatCard key={g.subject?.id ?? Math.random()} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <FlatCard key={g.files[0].id} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div>
                 <p style={{ margin: 0, fontWeight: 600, color: 'var(--text-primary)' }}>
                   {g.subject?.name || 'Subject'}

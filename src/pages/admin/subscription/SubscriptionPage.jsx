@@ -17,6 +17,8 @@ import { Modal } from '@/components/ui/Modal'
 import { Badge } from '@/components/ui/Badge'
 import { CardLoader } from '@/components/ui/Loader'
 import { PlanCard } from '@/components/registration/PlanCard'
+import { PAYMENT_UNCONFIRMED } from '@/utils/razorpay'
+import { parseApiError } from '@/utils/errorHandler'
 import { RazorpayButton } from '@/components/registration/RazorpayButton'
 import { usePlans } from '@/hooks/useRegistration'
 import {
@@ -158,7 +160,7 @@ function RenewModal({ isOpen, onClose }) {
         clearExpired() // if this admin was locked out, renewing lifts the lock immediately
         handleClose()
       },
-      onError: (err) => setErrorMsg(err?.response?.data?.message || 'Payment verification failed.'),
+      onError: (err) => setErrorMsg(`${parseApiError(err).message} ${PAYMENT_UNCONFIRMED}`),
     })
   }
 

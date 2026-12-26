@@ -15,6 +15,10 @@ const RAZORPAY_SRC = 'https://checkout.razorpay.com/v1/checkout.js'
 // Cached promise — shared by every caller so the script tag is only
 // ever added to the page once, even if multiple components ask for it
 // at the same time.
+/** Shown when the user has paid but the server did not confirm it. */
+export const PAYMENT_UNCONFIRMED =
+  'We could not confirm your payment. If money was deducted, please contact support before paying again.'
+
 let razorpayScriptPromise = null
 
 /**
@@ -40,7 +44,11 @@ export function loadRazorpayScript() {
     script.src = RAZORPAY_SRC
     script.async = true
     script.onload = () => resolve(true)
-    script.onerror = () => resolve(false)
+    script.onerror = () => {
+      script.remove()
+      razorpayScriptPromise = null // so the next click tries again
+      resolve(false)
+    }
     document.body.appendChild(script)
   })
 
@@ -113,11 +121,7 @@ export async function openRazorpayCheckout({
   // `.open()` renders the actual payment popup.
   const rzp = new window.Razorpay(options)
 
-  // Fires if the payment attempt itself fails (e.g. card declined) —
-  // distinct from the user simply closing the popup.
-  rzp.on('payment.failed', () => {
-    if (onDismiss) onDismiss()
-  })
-
+  // A failed attempt (e.g. card declined) needs no handler: Razorpay shows the
+  // error and lets the user retry in the same popup. ondismiss runs on close.
   rzp.open()
 }

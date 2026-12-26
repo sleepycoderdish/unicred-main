@@ -23,10 +23,22 @@ import {
 // Blank rule template
 const BLANK_RULE = { grade: '', gradePoint: '', minMarksPercent: '', maxMarksPercent: '' }
 
+const DEFAULT_RULES = [
+  { grade: 'O',  gradePoint: '10', minMarksPercent: '90',   maxMarksPercent: '100' },
+  { grade: 'A+', gradePoint: '9',  minMarksPercent: '80',   maxMarksPercent: '89.99' },
+  { grade: 'A',  gradePoint: '8',  minMarksPercent: '70',   maxMarksPercent: '79.99' },
+  { grade: 'B+', gradePoint: '7',  minMarksPercent: '60',   maxMarksPercent: '69.99' },
+  { grade: 'B',  gradePoint: '6',  minMarksPercent: '50',   maxMarksPercent: '59.99' },
+  { grade: 'F',  gradePoint: '0',  minMarksPercent: '0',    maxMarksPercent: '49.99' },
+]
+
 // ── Validate rule table ───────────────────────────────────────
 // Returns error string or '' if valid
 function validateRules(rules) {
   if (rules.length < 2) return 'Add at least 2 rules.'
+  if (rules.some(r => !r.grade.trim())) return 'Every rule needs a grade.'
+  const numbers = rules.flatMap(r => [r.gradePoint, r.minMarksPercent, r.maxMarksPercent])
+  if (numbers.some(n => String(n).trim() === '' || !Number.isFinite(Number(n)))) return 'Points and percentages must be numbers.'
   const sorted = [...rules].sort((a, b) => Number(a.minMarksPercent) - Number(b.minMarksPercent))
   const fRules = sorted.filter(r => Number(r.gradePoint) === 0)
   if (fRules.length !== 1) return 'Exactly one rule must have grade point = 0 (the fail rule).'
@@ -45,14 +57,7 @@ function validateRules(rules) {
 // ── Create System Modal ───────────────────────────────────────
 function CreateSystemModal({ isOpen, onClose }) {
   const [name, setName]   = useState('')
-  const [rules, setRules] = useState([
-    { grade: 'O',  gradePoint: '10', minMarksPercent: '90',   maxMarksPercent: '100' },
-    { grade: 'A+', gradePoint: '9',  minMarksPercent: '80',   maxMarksPercent: '89.99' },
-    { grade: 'A',  gradePoint: '8',  minMarksPercent: '70',   maxMarksPercent: '79.99' },
-    { grade: 'B+', gradePoint: '7',  minMarksPercent: '60',   maxMarksPercent: '69.99' },
-    { grade: 'B',  gradePoint: '6',  minMarksPercent: '50',   maxMarksPercent: '59.99' },
-    { grade: 'F',  gradePoint: '0',  minMarksPercent: '0',    maxMarksPercent: '49.99' },
-  ])
+  const [rules, setRules] = useState(DEFAULT_RULES)
   const [ruleError, setRuleError] = useState('')
   const { mutate: create, isPending } = useCreateGradingSystem()
 
@@ -87,7 +92,7 @@ function CreateSystemModal({ isOpen, onClose }) {
       }))
 
     create({ name: name.trim(), rules: sorted }, {
-      onSuccess: () => { setName(''); setRules([]); setRuleError(''); onClose() },
+      onSuccess: () => { setName(''); setRules(DEFAULT_RULES); setRuleError(''); onClose() },
     })
   }
 
@@ -323,7 +328,7 @@ export default function GradingSystemPage() {
 
               {/* Rules summary */}
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                {(sys.rules ?? []).sort((a,b) => b.minMarksPercent - a.minMarksPercent).map(rule => (
+                {[...(sys.rules ?? [])].sort((a,b) => b.minMarksPercent - a.minMarksPercent).map(rule => (
                   <div key={rule.grade} style={{ background: 'var(--bg-elevated)',
                     border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)',
                     padding: '4px 12px', display: 'flex', gap: 8, alignItems: 'center' }}>

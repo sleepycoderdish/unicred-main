@@ -22,7 +22,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import useAuthStore from '@/store/auth.store'
 import { PageLoader } from '@/components/ui/Loader'
 import { ROUTES } from '@/config/constants'
-import { performTokenRefresh } from '@/api/client'
+import { performTokenRefresh, isSessionRejected } from '@/api/client'
 
 /**
  * ProtectedRoute
@@ -58,9 +58,9 @@ export function ProtectedRoute({ children }) {
     async function attemptSilentRefresh() {
       try {
         await performTokenRefresh() // updates the store's tokens itself
-      } catch {
-        // Truly no valid session — user must log in
-        clearAuth()
+      } catch (err) {
+        // Keep the saved session if the server was only unreachable.
+        if (isSessionRejected(err)) clearAuth()
       } finally {
         setInitialised()
       }

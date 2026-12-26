@@ -44,8 +44,7 @@ export default function VerifyEmail() {
   // OTP value (6-character string)
   const [otp,       setOtp]       = useState('')
   const [otpError,  setOtpError]  = useState('')
-  const [countdown, setCountdown] = useState(OTP_RESEND_SECONDS)
-  const [hasSent,   setHasSent]   = useState(false) // Have we sent the first OTP?
+  const [countdown, setCountdown] = useState(0)
 
   const timerRef = useRef(null)
 
@@ -53,9 +52,10 @@ export default function VerifyEmail() {
 
   // ── Send OTP on mount ──────────────────────────────────────
   useEffect(() => {
-    if (email && !hasSent) {
-      handleSendOtp()
-    }
+    if (!email) return
+    // Registering already sent a code; a second one would make it invalid.
+    if (location.state?.source === 'register') startCountdown()
+    else handleSendOtp()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Countdown timer ────────────────────────────────────────
@@ -93,7 +93,6 @@ export default function VerifyEmail() {
     clearError()
     const success = await sendOtp(email)
     if (success) {
-      setHasSent(true)
       startCountdown()
     }
   }

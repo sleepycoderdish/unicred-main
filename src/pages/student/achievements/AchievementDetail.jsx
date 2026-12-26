@@ -71,12 +71,12 @@ export default function AchievementDetail() {
 
   function handleSave() {
     if (!validate()) return;
-    // Backend treats "" as an invalid URL — omit empty optional URL fields
-    // so an un-attached certificate/proof is sent as "unchanged" rather than
-    // triggering a 400.
-    const payload = { ...form };
-    if (!payload.certificateUrl) delete payload.certificateUrl;
-    if (!payload.proofUrl) delete payload.proofUrl;
+    // null removes a file.
+    const payload = {
+      ...form,
+      certificateUrl: form.certificateUrl || null,
+      proofUrl: form.proofUrl || null,
+    };
     updateMutation.mutate(payload, { onSuccess: () => setEditing(false) });
   }
 

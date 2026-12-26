@@ -94,7 +94,7 @@ function FacultyDetailModal({ userId, onClose }) {
               { label: 'Email verified', value: faculty.user.emailVerified ? '✓ Verified' : '✗ Not verified' },
               { label: 'Last login',     value: faculty.user.lastLoginAt ? formatDate(faculty.user.lastLoginAt, 'long') : 'Never' },
               { label: 'Member since',   value: formatDate(faculty.createdAt, 'long') },
-            ].map(({ label, value }, i, arr) => (
+            ].map(({ label, value }, i) => (
               <div
                 key={label}
                 style={{

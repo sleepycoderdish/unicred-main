@@ -49,34 +49,46 @@ let refreshPromise = null
 
 /**
  * performTokenRefresh — refreshes the access token, at most once at a time.
- * Concurrent callers share the same in-flight promise, so only one network
- * request (and one token rotation) ever happens.
+ * Callers in this tab share one promise. Other tabs wait on a browser lock,
+ * then use the newest refresh token: sending an already-used one makes the
+ * backend end the whole session.
  * @returns {Promise<string>} the new access token
  */
 export function performTokenRefresh() {
   if (refreshPromise) return refreshPromise
 
-  refreshPromise = (async () => {
-    const storedRefreshToken = useAuthStore.getState().refreshToken
-    const res = await apiClient.post(
-      AUTH_ENDPOINTS.REFRESH_TOKEN,
-      storedRefreshToken ? { refreshToken: storedRefreshToken } : {},
-      { withCredentials: true }
-    )
-    // Handle both flat and nested response shapes
-    const tokenData = res.data?.data ?? res.data
-    useAuthStore.getState().setTokens(tokenData.accessToken, tokenData.refreshToken)
-    apiClient.defaults.headers.common.Authorization = `Bearer ${tokenData.accessToken}`
-    return tokenData.accessToken
-  })().finally(() => {
-    // Clear so the next time a refresh is genuinely needed, a fresh call runs.
+  // navigator.locks only exists on HTTPS and localhost.
+  const run = navigator.locks
+    ? navigator.locks.request('unicred-token-refresh', requestNewTokens)
+    : requestNewTokens()
+
+  refreshPromise = run.finally(() => {
     refreshPromise = null
   })
-
   return refreshPromise
 }
 
-// ── Auth endpoint check ──────────────────────────────────────
+async function requestNewTokens() {
+  // Another tab may have saved a newer refresh token since this one loaded.
+  await useAuthStore.persist.rehydrate()
+  const { refreshToken, setTokens } = useAuthStore.getState()
+
+  // Sent in the body too, because the cookie isn't delivered when the frontend
+  // and backend are on different sites.
+  const res = await apiClient.post(AUTH_ENDPOINTS.REFRESH_TOKEN, refreshToken ? { refreshToken } : {})
+  const tokenData = res.data?.data ?? res.data
+  setTokens(tokenData.accessToken, tokenData.refreshToken)
+  return tokenData.accessToken
+}
+
+/**
+ * isSessionRejected — true if the backend refused the refresh token, as opposed
+ * to being unreachable or busy, when the session may still be good.
+ */
+export function isSessionRejected(err) {
+  return [400, 401, 403].includes(err?.response?.status)
+}
+
 /**
  * isAuthEndpoint — returns true if the URL is an auth route.
  * These endpoints don't require a Bearer token and should not
@@ -163,7 +175,7 @@ apiClient.interceptors.response.use(
         // issue on a specific endpoint — not a session expiry.
         // Logging out in that case would kick the user out mid-session.
         const tokenExpired = useAuthStore.getState().isTokenExpired()
-        if (tokenExpired) {
+        if (tokenExpired && isSessionRejected(refreshError)) {
           useAuthStore.getState().clearAuth()
           window.location.href = '/auth/login?reason=session_expired'
         }
